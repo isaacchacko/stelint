@@ -96,14 +96,10 @@ from .checks_section7 import (
 
 # Import check functions from Section 8 (Punctuation and word count)
 from .checks_section8 import (
-    check_hyphenation_patterns,
     check_hyphens,
     check_parentheses_usage,
     check_semicolons,
     check_vertical_list_colons,
-    check_word_count_all,
-    check_word_count_with_numbers,
-    check_word_count_with_parentheses,
 )
 
 # Import check functions from Section 9 (Writing practices)
@@ -397,11 +393,7 @@ def lint_text(
     all_issues.extend(check_semicolons(doc))
     all_issues.extend(check_hyphens(doc))
     all_issues.extend(check_parentheses_usage(doc))
-    all_issues.extend(check_word_count_with_parentheses(doc))
-    all_issues.extend(check_word_count_with_numbers(doc))
-    all_issues.extend(check_hyphenation_patterns(doc))
     all_issues.extend(check_vertical_list_colons(doc))
-    all_issues.extend(check_word_count_all(doc))
 
     # Section 9: Writing practices
     all_issues.extend(check_word_usage(doc))
@@ -449,6 +441,10 @@ def lint_text(
 
     # Apply context-based suppression using the sentence contexts
     all_issues = apply_context_suppressions(all_issues, sentence_contexts, doc)
+
+    for issue in all_issues:
+        if issue["type"] in ("SentenceLengthProcedural", "SentenceLengthDescriptive"):
+            issue["type"] = "SentenceLength"
 
     # Sort by offset
     all_issues.sort(key=lambda x: x["offset"])

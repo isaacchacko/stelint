@@ -19,6 +19,7 @@ Rule 6.6: Make sure that no paragraph has more than six sentences.
 import numpy as np
 
 from .glossary import COMMON_DETERMINERS
+from .shared import _count_sentence_words
 
 # Load sense2vec model once at module level for reuse
 # The model is not bundled with the package due to its size (584MB).
@@ -320,14 +321,13 @@ def check_sentence_length_descriptive(doc):
     issues = []
 
     for sent in doc.sents:
-        # Count words in the sentence (excluding punctuation)
-        word_count = sum(1 for t in sent if t.pos_ != "PUNCT")
+        word_count = _count_sentence_words(sent.text)
 
         # Check if sentence exceeds 25 words (descriptive limit)
         if word_count > 25:
             issues.append(
                 {
-                    "type": "SentenceLength",
+                    "type": "SentenceLengthDescriptive",
                     "message": f"Keep sentences short. This sentence has {word_count} words. Use a maximum of 25 words.",
                     "offset": sent.start_char,
                     "length": len(sent.text),

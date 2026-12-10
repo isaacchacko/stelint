@@ -171,6 +171,15 @@ class TestCLIOptions:
         # Semicolons should not be included
         assert not any(i.rule_type == "Semicolons" for i in issues)
 
+    def test_sentence_length_uses_the_limit_of_the_sentence_context(self, nlp_model):
+        twenty_two_words = "The pump supplies fuel from the left tank to the engine when the pilot opens the valve on the panel in the cockpit."
+        issues = lint_text(twenty_two_words, filepath="test.md", nlp=nlp_model)
+        assert not any(i.rule_type == "SentenceLength" for i in issues)
+
+        thirty_two_words = twenty_two_words[:-1] + " during the start of the engine on a cold day."
+        issues = lint_text(thirty_two_words, filepath="test.md", nlp=nlp_model)
+        assert [i.message for i in issues if i.rule_type == "SentenceLength"] == ["Keep sentences short. This sentence has 32 words. Use a maximum of 25 words."]
+
 
 class TestGlossaryReload:
     """Tests for in-place glossary mutation."""

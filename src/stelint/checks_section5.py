@@ -18,6 +18,7 @@ Rule 5.5: Write notes only to give information, not instructions.
 """
 
 from .glossary import CONDITIONAL_WORDS, IMPERATIVE_VERB_LEMMAS
+from .shared import _count_sentence_words
 
 
 def check_sentence_length_procedural(doc):
@@ -36,14 +37,13 @@ def check_sentence_length_procedural(doc):
     issues = []
 
     for sent in doc.sents:
-        # Count words in the sentence (excluding punctuation)
-        word_count = sum(1 for t in sent if t.pos_ != "PUNCT")
+        word_count = _count_sentence_words(sent.text)
 
         # Check if sentence exceeds 20 words
         if word_count > 20:
             issues.append(
                 {
-                    "type": "SentenceLength",
+                    "type": "SentenceLengthProcedural",
                     "message": f"Keep sentences short. This sentence has {word_count} words. Use a maximum of 20 words.",
                     "offset": sent.start_char,
                     "length": len(sent.text),
