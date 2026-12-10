@@ -510,8 +510,8 @@ def preprocess_markdown(
             # Track region with type "code-as-noun" (added after loop)
             code_as_noun_regions.append((start, end))
         elif btype == "table_delimiter":
-            # Replace only the | delimiter with a space.
-            parts.append(" ")
+            # A period keeps the offsets and makes each cell its own sentence.
+            parts.append(".")
             offset_map[start] = start
         elif btype == "header":
             # Keep header text visible but replace the # markers with spaces.

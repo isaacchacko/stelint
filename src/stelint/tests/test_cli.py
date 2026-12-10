@@ -180,6 +180,12 @@ class TestCLIOptions:
         issues = lint_text(thirty_two_words, filepath="test.md", nlp=nlp_model)
         assert [i.message for i in issues if i.rule_type == "SentenceLength"] == ["Keep sentences short. This sentence has 32 words. Use a maximum of 25 words."]
 
+    def test_table_cells_are_separate_sentences(self, nlp_model):
+        row = "| Fuel system | The pump supplies fuel from the left tank to the engine |\n"
+        md = "| Part | Function |\n|---|---|\n" + row * 3
+        issues = lint_text(md, filepath="test.md", nlp=nlp_model)
+        assert not any(i.rule_type == "SentenceLength" for i in issues)
+
 
 class TestGlossaryReload:
     """Tests for in-place glossary mutation."""
